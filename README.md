@@ -7,7 +7,7 @@ Toàn bộ ứng dụng nằm trong một file `index.html`, chạy ngay trên t
 ## Tính năng
 
 - Nhập danh sách tên, hoặc nạp từ file `.txt` / `.csv`
-- 7 font có sẵn đủ dấu tiếng Việt, thêm được font `.ttf` / `.otf` riêng
+- 3 font **nét đơn** (máy viết đúng một nét như bút thật, nhanh và gọn, tự ghép đủ dấu tiếng Việt) và 7 font viền/tô đủ dấu; thêm được font `.ttf` / `.otf` riêng
 - Xem trước trên bàn 180 × 180 mm, zoom, kéo, soi chữ
 - Tên dài tự thu nhỏ hoặc xuống 2 dòng (gõ `|` để tự chia dòng)
 - Viết viền hoặc tô kín
@@ -68,11 +68,11 @@ Test chạy bằng Node (không cần cài thêm gói): phân tích danh sách, 
 
 ```
 index.html      bản đã build, mở là chạy
-src/            page.html (giao diện), app.js (tương tác), core.js (dựng nét, G-code, STL),
+src/            page.html (giao diện), app.js (tương tác), core.js (dựng nét, G-code, STL), stroke.js (font nét đơn + ghép dấu),
                 names.js (nhập danh sách), safety.js (kiểm tra an toàn G-code)
 tests/          test chạy bằng Node
 fonts/          font gốc và giấy phép
-vendor/         opentype.js
+vendor/         opentype.js, hershey.json (nét chữ nét đơn)
 jig/            STL gá chữ L
 build.py        ghép thành index.html
 ```
@@ -88,6 +88,7 @@ Sửa file trong `src/` rồi chạy build, không sửa trực tiếp `index.ht
 
 ## Thành phần bên thứ ba
 
+- Nét chữ nét đơn: bộ font Hershey (phạm vi công cộng) qua gói npm [hersheytext](https://github.com/techninja/hersheytextjs), giấy phép MIT (`vendor/hershey.LICENSE.txt`). Tạo lại dữ liệu bằng `tools/make_hershey.py`. Dấu tiếng Việt do dự án tự ghép lên chữ cái gốc.
 - [opentype.js](https://github.com/opentypejs/opentype.js), giấy phép MIT (`vendor/opentype.LICENSE.txt`)
 - Font từ [Google Fonts](https://github.com/google/fonts), giấy phép SIL OFL 1.1 (`fonts/licenses/`): Dancing Script, Great Vibes, Charm, Charmonman, Alex Brush, Allura, Playfair Display
 - Trong `index.html`, các font đã được gộp nét chồng nhau. Bản chỉnh sửa từ Dancing Script và Playfair Display được đổi tên thành `TW Script` và `TW Serif` theo điều khoản OFL.

@@ -74,6 +74,8 @@ details .grid{padding:2px 0 14px}
 #fonts .s{display:block;font-size:26px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fonts small{display:block;color:var(--mu);font-size:12px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--sf2);padding:4px;border-radius:12px}
 .seg button{border:0;background:transparent;min-height:36px;padding:0 4px;font-size:13px}.seg button.on{background:var(--ac);color:#fff}
+.seg.off{opacity:.4;pointer-events:none}.grp{font-size:12px;font-weight:600;color:var(--mu);margin:6px 2px 0}.grp:first-child{margin-top:0}
+#fonts .s svg{width:auto;height:34px;max-width:100%;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .colors{display:flex;flex-wrap:wrap;gap:12px}
 .sw{width:36px;height:36px;min-height:0;border-radius:50%;padding:0;border:1px solid rgba(128,128,128,.45)}.sw.on{box-shadow:0 0 0 2px var(--sf),0 0 0 4px var(--ac)}
 ol{list-style:none;counter-reset:b}
@@ -190,7 +192,7 @@ Bạn Đặng Thùy Dương</textarea>
 <h2>Font</h2><div id="fonts"></div>
 <div class="row" style="margin-top:10px"><label class="file"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Thêm font của bạn<input type="file" id="font" accept=".ttf,.otf"></label></div>
 <p class="note">Hỗ trợ .ttf, .otf. Font có sẵn lấy từ Google Fonts, giấy phép OFL.</p>
-<h2>Cách viết</h2><div class="seg" id="fill"><button data-v="0">Viền, nhanh</button><button data-v="0.4">Tô thưa</button><button data-v="0.25">Tô kín</button></div>
+<h2>Cách viết</h2><div class="seg" id="fill"><button data-v="0">Viền, nhanh</button><button data-v="0.4">Tô thưa</button><button data-v="0.25">Tô kín</button></div><p class="note" id="fillNote" hidden>Font nét đơn luôn viết đúng một nét, không cần chọn viền hay tô.</p>
 <h2>Cỡ chữ tối đa <span><b id="sizeV"></b> mm</span></h2><input type="range" id="size" value="14" step="0.5" min="5" max="40" aria-label="Cỡ chữ tối đa">
 <label class="sw-row">Tên dài tự xuống 2 dòng<input type="checkbox" class="toggle" id="wrapT"></label>
 <h2>Màu xem trước</h2>
@@ -243,9 +245,11 @@ Bạn Đặng Thùy Dương</textarea>
 <dialog id="gd" aria-labelledby="gdT"><div class="gdb"><h3 id="gdT">Kiểm tra trước khi tải</h3><p id="gdSum"></p><div id="gdVal" role="status"></div><details><summary>Xem G-code mẫu (thiệp đầu tiên)</summary><pre id="gdPre"></pre></details><label class="sw-row"><span>Tôi hiểu: lần đầu chạy không lắp bút, đứng cạnh công tắc nguồn.</span><input type="checkbox" class="toggle" id="gdOk"></label><div class="row" style="justify-content:flex-end;margin-top:18px"><button id="gdNo">Hủy</button><button class="primary" id="gdGo" disabled>Tải xuống</button></div></div></dialog>
 <script>/*OPENTYPE*/</script>
 <script>const FONTDATA=/*FONTS*/;</script>
+<script>const HERSHEY=/*HERSHEY*/;</script>
 <script>
 /*CORE*/
 /*NAMES*/
 /*SAFETY*/
+/*STROKE*/
 /*APP*/
 </script></body></html>

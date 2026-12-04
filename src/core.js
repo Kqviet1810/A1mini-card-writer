@@ -39,7 +39,7 @@ if(c.wrap&&manual.length===1&&m.k<.75*c.size/100){const w=manual[0].split(/ +/),
 const{polys,x0,x1,y0,y1,k}=m;
 const mx=c.cx+c.fx+c.fw/2,my=c.cy+c.fy+c.fh/2,a=c.rot*Math.PI/180,co=Math.round(Math.cos(a)),si=Math.round(Math.sin(a));
 const placed=polys.map(p=>p.map(q=>{const u=(q[0]-(x0+x1)/2)*k,v=(q[1]-(y0+y1)/2)*k;return[mx+u*co-v*si,my+u*si+v*co]}));
-return{paths:optimize(placed.map(p=>rdp(p,.02)).concat(hatchFill(placed,c.hatch))),missing,fit:k/(c.size/100),lines:m.lines,w:(x1-x0)*k,h:(y1-y0)*k}}
+return{paths:optimize(placed.map(p=>rdp(p,.02)).concat(hatchFill(placed,font.single?0:c.hatch))),missing,fit:k/(c.size/100),lines:m.lines,w:(x1-x0)*k,h:(y1-y0)*k}}
 function check(paths,c){for(const p of paths)for(const q of p){const X=q[0]-c.ox,Y=q[1]-c.oy;
 if(!(X>=0&&X<=BED&&Y>=0&&Y<=BED))return`Ngoài tầm với của máy (đầu phun X${X.toFixed(1)} Y${Y.toFixed(1)}). Hãy dời thiệp / vùng ghi.`}return null}
 function checkCfg(c){if(Object.entries(c).some(([k,v])=>k!=='from'&&k!=='to'&&!isFinite(v)))return'Có ô số đang bỏ trống.';

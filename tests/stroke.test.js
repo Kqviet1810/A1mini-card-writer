@@ -1,0 +1,16 @@
+const test=require('node:test'),assert=require('node:assert'),H=require('./helpers');
+const TONES=['','́','̀','̉','̃','̣'];
+const VOW=['a','ă','â','e','ê','i','o','ô','ơ','u','ư','y'];
+const all=VOW.flatMap(v=>TONES.map(t=>(v+t).normalize('NFC'))).concat(['đ']);
+const C=H.cfg();
+test('font nét đơn có đủ toàn bộ chữ tiếng Việt (thường và hoa)',()=>{for(const k of['scripts','futural','timesr']){const f=H.strokeFont(k);
+for(const ch of all.concat(all.map(c=>c.toUpperCase()))){assert.equal(f.charToGlyphIndex(ch),1,`${k}: thiếu ${ch}`)}assert.equal(f.charToGlyphIndex('日'),0)}});
+test('dấu nằm trên chữ và không đè lên thân chữ',()=>{const f=H.strokeFont('scripts'),top=t=>{const c=f.getPath(t,0,0,30).commands;return Math.min(...c.map(p=>p.y))};
+assert.ok(top('á')<top('a'));assert.ok(top('ấ')<top('â'));assert.ok(top('ẩ')<top('â'));assert.ok(top('Ấ')<top('Â'));
+const bottom=t=>Math.max(...f.getPath(t,0,0,30).commands.map(p=>p.y));assert.ok(bottom('ạ')>bottom('a'))});
+test('chữ i có dấu thì bỏ chấm trên đầu',()=>{const f=H.strokeFont('futural'),n=t=>f.getPath(t,0,0,30).commands.filter(c=>c.type==='M').length;assert.ok(n('í')<=n('i')+1);assert.ok(n('ì')===n('í'))});
+test('layout bằng font nét đơn: luôn một nét, bỏ qua chế độ tô, nằm trong khung',()=>{const f=H.strokeFont('scripts'),a=H.layout(f,'Nguyễn Văn Phượng',H.cfg({hatch:0})),b=H.layout(f,'Nguyễn Văn Phượng',H.cfg({hatch:.4}));
+assert.equal(a.paths.length,b.paths.length);assert.ok(a.paths.length>0&&a.missing==='');assert.ok(a.w<=C.fw+1e-6&&a.h<=C.fh+1e-6);assert.equal(H.check(a.paths,C),null)});
+test('G-code font nét đơn hợp lệ, ít nét và ngắn hơn font viền',()=>{const names=['Anh Minh','Chị Hồng Nhung','Đặng Thùy Dương'],S=H.strokeFont('scripts'),O=H.font('DancingScript');
+const g=(f)=>H.gcode(names.map(n=>({name:n,paths:H.layout(f,n,C).paths})),C);const gs=g(S),go=g(O);assert.deepEqual(H.validateGcode(gs,C).err,[]);assert.ok(gs.split('\n').length<go.split('\n').length)});
+test('mọi tên mẫu đều dựng được với cả 3 font nét đơn',()=>{for(const k of['scripts','futural','timesr'])for(const n of['Trần Thị Ngọc Ánh','Lê Quốc Hiếu','Ông Bà Nguyễn | Văn Ưu'])assert.ok(H.layout(H.strokeFont(k),n,C).paths.length>0)});
