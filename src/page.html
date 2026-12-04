@@ -6,6 +6,7 @@
 :root{color-scheme:light;--bg:#f5f6f8;--sf:#fff;--sf2:#f3f4f6;--ln:#e5e7eb;--tx:#0f172a;--mu:#64748b;--ac:#e11d48;--acs:#fff1f3;--glass:rgba(255,255,255,.9);--cv:#eef0f4;--bed:#dde1e9;--bedln:rgba(15,23,42,.07);--bedln2:rgba(15,23,42,.15);--dot:rgba(15,23,42,.12);--sh:0 6px 20px rgba(15,23,42,.12);--ok:#15803d;--okb:#dcfce7;--wn:#a16207;--wnb:#fef3c7;--er:#b91c1c;--erb:#fee2e2}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0b0d12;--sf:#14171e;--sf2:#1d212b;--ln:#272c38;--tx:#f1f5f9;--mu:#9aa4b8;--ac:#f43f65;--acs:#2f1620;--glass:rgba(20,23,30,.88);--cv:#0d1015;--bed:#1b202b;--bedln:rgba(255,255,255,.05);--bedln2:rgba(255,255,255,.12);--dot:rgba(255,255,255,.08);--sh:0 8px 24px rgba(0,0,0,.45);--ok:#4ade80;--okb:rgba(74,222,128,.14);--wn:#fbbf24;--wnb:rgba(251,191,36,.14);--er:#f87171;--erb:rgba(248,113,113,.15)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{font:14px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -106,6 +107,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #msg{padding:8px 14px;font-size:13px;color:var(--wn);max-width:520px;text-align:center}#msg:empty{display:none}
 #pos{position:absolute;left:0;bottom:calc(100% + 6px);font-size:11.5px;color:var(--mu);font-variant-numeric:tabular-nums}
 
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+dialog{margin:auto;border:1px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--tx);padding:0;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:var(--sh);overflow:auto}
+dialog::backdrop{background:rgba(8,10,15,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.gdb{padding:22px}.gdb h3{font-size:17px;margin-bottom:6px}#gdSum{color:var(--mu);font-size:13.5px}
+#gdVal{margin-top:12px;display:grid;gap:6px;font-size:13px}#gdVal div{border-radius:10px;padding:8px 12px}.v-ok{background:var(--okb);color:var(--ok)}.v-bad{background:var(--erb);color:var(--er)}.v-warn{background:var(--wnb);color:var(--wn)}
+#gdPre{max-height:220px;overflow:auto;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--sf2);border-radius:10px;padding:10px;margin-bottom:12px;white-space:pre}
+ol li{cursor:pointer}ol li.done{opacity:.55;text-decoration:line-through}ol li.done::before{content:"✓";background:var(--ac);color:#fff}
 body.wide header,body.wide .side{display:none}body.wide main{display:block;height:100%}body.wide .stage{height:100%}
 
 @media(max-width:1100px){.badge{display:none}}
@@ -142,7 +150,11 @@ input,select,textarea{font-size:16px;min-height:44px}
 <div class="menu"><button id="more" aria-haspopup="true" aria-expanded="false" aria-label="Công cụ canh gá"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="hm">Công cụ</span></button>
 <div class="pop" id="pop" hidden>
 <button id="cal"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Tải file canh gá</button>
+<button id="ptest"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Tải file thử độ ấn bút</button>
 <button id="stl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Tải gá chữ L (STL)</button>
+<hr style="border:0;border-top:1px solid var(--ln);margin:4px 6px">
+<button id="psave"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7M8 20v-6h8v6"/></svg>Lưu dự án (.json)</button>
+<button id="popen"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Mở dự án</button>
 <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>Hướng dẫn chạy máy</button>
 </div></div>
 <button class="primary" id="gen"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Tải G-code</button>
@@ -166,11 +178,11 @@ Gia đình bác Nguyễn Văn Phượng
 Bạn Đặng Thùy Dương</textarea>
 <p class="note">Mỗi dòng là một thiệp. Dán danh sách ngăn bằng dấu phẩy hoặc copy từ Excel cũng được, ứng dụng tự tách. Gõ dấu | để tự chia dòng trong một tên.</p>
 <label class="drop"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><b>Kéo thả file vào đây</b><span>hoặc bấm để chọn · .xlsx .csv .txt</span><input type="file" id="list" accept=".xlsx,.xlsm,.txt,.csv,.tsv,.tab,text/plain,text/csv"></label>
-<div class="row" style="margin-top:8px"><button id="tidy"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Tự tách &amp; làm sạch</button><select id="impCol" hidden aria-label="Chọn cột chứa tên" style="flex:1;min-width:0"></select></div>
+<div class="row" style="margin-top:8px"><button id="tidy"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Tự tách &amp; làm sạch</button><button id="undoImp" hidden>Hoàn tác</button><select id="impCol" hidden aria-label="Chọn cột chứa tên" style="flex:1;min-width:0"></select></div>
 <p class="imp" id="impMsg" role="status"></p>
 <details><summary>Tùy chọn in nâng cao</summary>
 <div class="grid g3"><label>Từ số<input type="number" id="from" value="1" min="1"></label><label>Đến số<input type="number" id="to" placeholder="hết"></label><label>Thiệp / file<input type="number" id="batch" value="30" min="1"></label></div>
-<p class="note">Chỉ in một đoạn của danh sách, hoặc chia nhỏ thành nhiều file G-code.</p>
+<div class="row" style="margin-bottom:12px"><button id="onlyCur">In lại thiệp đang chọn</button><button id="allCur">In tất cả</button></div><p class="note">Chỉ in một đoạn của danh sách (ví dụ in lại thiệp hỏng), hoặc chia nhỏ thành nhiều file G-code.</p>
 </details>
 <ul id="guests"></ul>
 </div>
@@ -197,11 +209,11 @@ Bạn Đặng Thùy Dương</textarea>
 <h2>Vị trí thiệp trên bàn (mm)</h2><div class="grid"><label>Góc trái dưới, X<input type="number" id="cx" value="30"></label><label>Góc trái dưới, Y<input type="number" id="cy" value="5"></label></div>
 </div>
 <div class="pane" id="t3" hidden>
-<h2>Đầu bút lệch so với đầu phun (mm)</h2><div class="grid"><label>X (phải là dương)<input type="number" id="ox" value="0" step="0.5"></label><label>Y (phía trước là âm)<input type="number" id="oy" value="-30" step="0.5"></label></div>
+<h2>Hồ sơ máy</h2><div class="row"><select id="prof" style="flex:1;min-width:0" aria-label="Hồ sơ máy đã lưu"></select><button id="profDel" aria-label="Xóa hồ sơ đang chọn">Xóa</button></div><div class="row" style="margin-top:8px"><input id="profName" placeholder="Tên hồ sơ, ví dụ: Giá kẹp bút xanh" style="flex:1;min-width:0" aria-label="Tên hồ sơ mới"><button id="profSave">Lưu</button></div><p class="note">Lưu độ lệch, độ cao và tốc độ cho từng giá kẹp bút để dùng lại.</p><h2>Đầu bút lệch so với đầu phun (mm)</h2><div class="grid"><label>X (phải là dương)<input type="number" id="ox" value="0" step="0.5"></label><label>Y (phía trước là âm)<input type="number" id="oy" value="-30" step="0.5"></label></div>
 <svg class="diagram" viewBox="0 0 220 120" role="img" aria-label="Sơ đồ độ lệch đầu bút so với đầu phun"><rect x="10" y="8" width="200" height="104" rx="8" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 4"/><circle cx="85" cy="38" r="9" fill="currentColor" fill-opacity=".25" stroke="currentColor"/><text x="100" y="35">Đầu phun</text><circle cx="130" cy="84" r="7" fill="#e11d48" stroke="none"/><text x="142" y="88">Đầu bút</text><path d="M85 47V84H121" fill="none" stroke="currentColor" stroke-dasharray="3 3"/><text x="60" y="68">Y</text><text x="98" y="99">X</text><text x="150" y="20" opacity=".7">Phía sau</text><text x="150" y="108" opacity=".7">Phía trước</text></svg>
 <div class="alert">Số -30 chỉ là ví dụ, hãy đo trên giá kẹp bút của bạn. Vùng gạch chéo trên bàn là chỗ bút không với tới.</div>
 <h2>Độ cao (mm)</h2><div class="grid g3"><label>Z canh bút<input type="number" id="zref" value="35" step="0.5"></label><label>Ấn thêm<input type="number" id="press" value="0.5" step="0.1"></label><label>Nhấc bút<input type="number" id="lift" value="4" step="0.5"></label></div>
-<h2>Tốc độ (mm/s)</h2><div class="grid"><label>Khi viết<input type="number" id="vd" value="25" min="1"></label><label>Khi di chuyển<input type="number" id="vt" value="100" min="1"></label></div>
+<h2>Tốc độ</h2><div class="grid g3"><label>Viết (mm/s)<input type="number" id="vd" value="25" min="1"></label><label>Di chuyển (mm/s)<input type="number" id="vt" value="100" min="1"></label><label>Gia tốc (mm/s²)<input type="number" id="acc" value="1000" step="100" min="100"></label></div><p class="note">Gia tốc thấp giúp nét không rung. File G-code tự đặt gia tốc này khi viết và trả về 6000 lúc kết thúc.</p>
 </div>
 <div class="pane" id="t4" hidden>
 <h2>Canh gá, làm một lần</h2>
@@ -227,9 +239,13 @@ Bạn Đặng Thùy Dương</textarea>
 </div>
 </section>
 </main>
+<input type="file" id="pfile" accept=".json,application/json" hidden>
+<dialog id="gd" aria-labelledby="gdT"><div class="gdb"><h3 id="gdT">Kiểm tra trước khi tải</h3><p id="gdSum"></p><div id="gdVal" role="status"></div><details><summary>Xem G-code mẫu (thiệp đầu tiên)</summary><pre id="gdPre"></pre></details><label class="sw-row"><span>Tôi hiểu: lần đầu chạy không lắp bút, đứng cạnh công tắc nguồn.</span><input type="checkbox" class="toggle" id="gdOk"></label><div class="row" style="justify-content:flex-end;margin-top:18px"><button id="gdNo">Hủy</button><button class="primary" id="gdGo" disabled>Tải xuống</button></div></div></dialog>
 <script>/*OPENTYPE*/</script>
 <script>const FONTDATA=/*FONTS*/;</script>
 <script>
 /*CORE*/
+/*NAMES*/
+/*SAFETY*/
 /*APP*/
 </script></body></html>

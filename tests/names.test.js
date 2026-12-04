@@ -1,0 +1,9 @@
+const test=require('node:test'),assert=require('node:assert'),{parseNames,fromRows}=require('./helpers');
+test('một dòng ngăn bằng dấu phẩy và chấm phẩy',()=>{const r=parseNames('Anh Minh, Chị Hồng Nhung; Bạn Dương, anh minh');assert.deepEqual(r.names,['Anh Minh','Chị Hồng Nhung','Bạn Dương']);assert.equal(r.dups,1);assert.equal(r.kind,'list')});
+test('bảng CSV có tiêu đề: chọn cột Họ và tên, giữ dấu phẩy trong ngoặc kép',()=>{const r=parseNames('STT,Họ và tên,SĐT,Quan hệ\n1,Nguyễn Văn An,0901234567,Bạn\n2,"Trần, Thị Bình",0912,Họ hàng\n3,Lê Cường,0933,Đồng nghiệp');assert.equal(r.kind,'table');assert.equal(r.cols[r.col],'Họ và tên');assert.deepEqual(r.names,['Nguyễn Văn An','Trần, Thị Bình','Lê Cường'])});
+test('dán từ Excel (tab), không tiêu đề: bỏ cột số thứ tự',()=>{const r=parseNames('1\tAnh Minh\tBạn\n2\tChị Hoa\tHọ hàng\n3\tBác Tư\tHọ hàng');assert.deepEqual(r.names,['Anh Minh','Chị Hoa','Bác Tư'])});
+test('bỏ số thứ tự, gạch đầu dòng, tên trùng',()=>{const r=parseNames('1. Anh Minh\n2) Chị Hoa\n- Bác Tư\nanh minh');assert.deepEqual(r.names,['Anh Minh','Chị Hoa','Bác Tư']);assert.equal(r.dups,1)});
+test('dấu | được giữ để chia dòng thủ công',()=>{assert.deepEqual(parseNames('Gia đình bác Nguyễn Văn Phượng | Anh chị Hùng').names,['Gia đình bác Nguyễn Văn Phượng | Anh chị Hùng'])});
+test('rỗng và dòng chỉ có số',()=>{assert.equal(parseNames('').names.length,0);assert.equal(parseNames('123\n456').names.length,0)});
+test('fromRows (xlsx): một cột và nhiều cột',()=>{assert.deepEqual(fromRows([['Anh Minh'],['Chị Hoa']]).names,['Anh Minh','Chị Hoa']);const r=fromRows([['STT','Họ và tên'],['1','Lê Cường'],['2','Trần Bình']]);assert.deepEqual(r.names,['Lê Cường','Trần Bình'])});
+test('file một cột có dòng tiêu đề: bỏ tiêu đề',()=>{assert.deepEqual(parseNames('Họ và tên\nLê A\nLê B').names,['Lê A','Lê B']);assert.deepEqual(fromRows([['Tên'],['Lê A']]).names,['Lê A']);assert.deepEqual(parseNames('Tên\n').names,['Tên'])});

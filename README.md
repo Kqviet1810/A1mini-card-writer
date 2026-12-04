@@ -11,8 +11,12 @@ Toàn bộ ứng dụng nằm trong một file `index.html`, chạy ngay trên t
 - Xem trước trên bàn 180 × 180 mm, zoom, kéo, soi chữ
 - Tên dài tự thu nhỏ hoặc xuống 2 dòng (gõ `|` để tự chia dòng)
 - Viết viền hoặc tô kín
+- Nhập danh sách thông minh: kéo thả file `.xlsx` / `.csv` / `.txt`, dán từ Excel hoặc danh sách ngăn bằng dấu phẩy; tự nhận tiêu đề, chọn cột tên, bỏ số thứ tự và tên trùng; có hoàn tác
 - Một file G-code chứa nhiều thiệp, máy tạm dừng giữa các thiệp để thay
-- Tạo file canh gá và STL gá chữ L
+- Hộp thoại kiểm tra an toàn G-code trước khi tải (chặn lệnh gia nhiệt, đùn nhựa, dò mặt bàn, tọa độ ngoài vùng, Z quá thấp, tốc độ quá nhanh)
+- Tạo file canh gá, file thử độ ấn bút và STL gá chữ L
+- Lưu / mở dự án (.json), hồ sơ máy cho từng giá kẹp bút, in lại một thiệp
+- Tự sắp thứ tự nét và làm mượt đường nét để bớt nhấc bút, file G-code nhỏ hơn
 
 ## Cách dùng
 
@@ -35,11 +39,38 @@ Toàn bộ ứng dụng nằm trong một file `index.html`, chạy ngay trên t
 - Đầu phun phải sạch nhựa; theo dõi xem máy có tự làm nóng khi homing không.
 - Kẹp thiệp phải thấp hơn đường chạy của bút hoặc nằm ngoài đường đó.
 
+## G-code
+
+File tạo ra theo các lệnh có trong profile chính thức của Bambu Studio cho A1 mini:
+
+| Lệnh | Mục đích |
+|---|---|
+| `M104 S0`, `M140 S0`, `M106 S0` | Chạy nguội, không gia nhiệt |
+| `G28` | Homing (đầu phun chạm bàn để lấy Z, nên chưa lắp bút) |
+| `G29.2 S0` | Tắt bù mặt bàn (ABL) để Z cố định |
+| `M204 S<gia tốc>` ... `M204 S6000` | Gia tốc thấp khi viết, trả về mặc định lúc kết thúc |
+| `M400 U1` | Tạm dừng chờ bấm Resume (pause G-code chính thức) |
+| `M73 P R` | Hiện tiến độ trên màn hình máy |
+| `M18 X Y Z` | Tắt động cơ cuối file, giống G-code kết thúc của A1 mini |
+
+Trước khi tải, `src/safety.js` quét lại toàn bộ file và chặn lệnh ngoài danh sách cho phép.
+**Vẫn chưa kiểm chứng trên máy thật.** Làm theo mục An toàn bên dưới.
+
+## Kiểm thử
+
+```bash
+node --test tests/*.test.js
+```
+
+Test chạy bằng Node (không cần cài thêm gói): phân tích danh sách, dựng nét, G-code, bộ kiểm tra an toàn.
+
 ## Cấu trúc
 
 ```
 index.html      bản đã build, mở là chạy
-src/            page.html (giao diện), app.js (tương tác), core.js (dựng nét, G-code, STL)
+src/            page.html (giao diện), app.js (tương tác), core.js (dựng nét, G-code, STL),
+                names.js (nhập danh sách), safety.js (kiểm tra an toàn G-code)
+tests/          test chạy bằng Node
 fonts/          font gốc và giấy phép
 vendor/         opentype.js
 jig/            STL gá chữ L

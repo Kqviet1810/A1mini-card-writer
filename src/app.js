@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),Q=s=>[...document.querySelectorAll(s)];
-const NUM=['cw','ch','cx','cy','fx','fy','fw','fh','size','nib','rot','ox','oy','zref','press','lift','vd','vt','from','to','batch'];
+const NUM=['cw','ch','cx','cy','fx','fy','fw','fh','size','nib','rot','ox','oy','zref','press','lift','vd','vt','acc','from','to','batch'];
 const S={font:'DancingScript',fill:0,card:0,ink:'#1c2454',cur:0,wrap:true,theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'};
 const FONTS=[['DancingScript','Chữ múa'],['GreatVibes','Great Vibes'],['Charm','Charm'],['Charmonman','Charmonman'],['AlexBrush','Alex Brush'],['Allura','Allura'],['PlayfairDisplay','Chữ in cổ điển']];
 const parsed={};let custom=null,anim=0;
@@ -10,7 +10,8 @@ const names=()=>$('names').value.normalize('NFC').split('\n').map(s=>s.trim()).f
 function range(){const n=names().length,c=cfg(),a=Math.max(1,Math.floor(c.from)||1),b=Math.min(n,Math.floor(c.to)||n);return[a,Math.max(a-1,b)]}
 const say=t=>$('msg').textContent=t;
 function store(){try{localStorage.setItem('thiep2',JSON.stringify({s:{...S,font:S.font==='custom'?'DancingScript':S.font},v:Object.fromEntries([...NUM,'names'].map(k=>[k,$(k).value]))}))}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem('thiep2'));if(d){Object.assign(S,d.s);for(const k in d.v)if($(k))$(k).value=d.v[k]}}catch(e){}
+const restore=(d,keepTheme)=>{const{theme,...rest}=d.s||{};Object.assign(S,rest);if(!keepTheme&&theme)S.theme=theme;for(const k in d.v)if($(k))$(k).value=d.v[k]};
+try{const d=JSON.parse(localStorage.getItem('thiep2'));if(d)restore(d)}catch(e){}
 const fmt=s=>s<90?Math.round(s)+' giây':s<5400?Math.round(s/60)+' phút':(s/3600).toFixed(1).replace('.',',')+' giờ';
 function status(name,c){const r=layout(font(),name,{...c,hatch:0});if(r.missing)return{cls:'bad',t:'thiếu chữ '+r.missing,err:'font thiếu ký tự '+r.missing};
 const e=check(r.paths,c);if(e)return{cls:'bad',t:'ngoài tầm',err:e};const two=r.lines>1?'2 dòng, ':'';return r.fit<.995?{cls:r.fit<.75?'warn':'',t:two+'cỡ '+Math.round(r.fit*100)+'%'}:{cls:'',t:two+'đủ cỡ'}}
@@ -76,7 +77,8 @@ function compute(){const c=cfg(),all=names();S.cur=Math.min(Math.max(0,S.cur),Ma
 cur=n?layout(font(),n,c):{paths:[]};$('sizeV').textContent=String(c.size).replace('.',',');$('nc').textContent=all.length?all.length+' tên':'';
 Q('#fonts .s').forEach(e=>e.textContent=n?n.replace(/\|/g,' '):'Chị Hồng Nhung');
 if(!n)return say('Nhập tên ở mục Khách mời để xem trước.');
-say(checkCfg({...c,from:1,to:1,batch:1})||(cur.missing?'Font này thiếu ký tự: '+cur.missing:check(cur.paths,c))||'')}
+say(checkCfg({...c,from:1,to:1,batch:1})||(cur.missing?'Font này thiếu ký tự: '+cur.missing+altHint(cur.missing):check(cur.paths,c))||'')}
+function altHint(miss){for(const[k,l]of FONTS){if(k===S.font)continue;try{const f=parsed[k]||(parsed[k]=opentype.parse(bytes(k)));if([...miss].every(ch=>f.charToGlyphIndex(ch)>0))return`. Thử font “${l}”.`}catch(e){}}return''}
 let timer;
 function stop(){cancelAnimationFrame(anim);progress=null}
 function refresh(){stop();compute();marks();applyView();paint();clearTimeout(timer);timer=setTimeout(()=>{guests();totals()},120);store()}
@@ -140,27 +142,6 @@ cv.ondblclick=()=>setMode(V.mode==='bed'?'text':'bed');
 cv.onkeydown=e=>{const k=e.key,m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[k];
 if(k==='+'||k==='=')zoomAt(...mid(),1.3);else if(k==='-')zoomAt(...mid(),1/1.3);else if(k==='0')setMode('bed');else if(k==='1')setMode('text');else if(m){V.mode='free';V.x+=m[0]*30/V.s;V.y+=m[1]*30/V.s;paint()}else return;e.preventDefault()};
 // ---- nhập danh sách thông minh ----
-const plain=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').toLowerCase().trim();
-function splitRow(line,d){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];
-if(q){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"'&&!cur.trim())q=true;else if(ch===d){out.push(cur);cur=''}else cur+=ch}
-out.push(cur);return out.map(x=>x.trim())}
-function tidy(x){x=x.normalize('NFC').replace(/^[\s\-–—•*·]+/,'').replace(/^\(?\d{1,4}\s*[\.\):\-–]+\s*/,'').replace(/^\d{1,4}\s+(?=\p{L})/u,'').replace(/^["“”']+|["“”']+$/g,'').replace(/[ \t ]+/g,' ').trim();return /\p{L}/u.test(x)?x:''}
-function uniq(list){const seen=new Set(),out=[];let dups=0;for(const x of list.map(tidy)){if(!x)continue;const k=x.toLowerCase();if(seen.has(k)){dups++;continue}seen.add(k);out.push(x)}return{names:out,dups}}
-const NAMEKEY=/ho va ten|ho ten|ten khach|khach moi|khach|full ?name|nguoi nhan|^ten$|^name$/,HEADKEY=/^(stt|tt|so tt|ten|name|ho ten|ho va ten|khach|khach moi|full ?name|nguoi nhan|quan he|xung ho|ghi chu|email|sdt|so dien thoai|dia chi)$/;
-function pickCol(rows,header){const n=Math.max(...rows.map(r=>r.length));
-if(header){const k=rows[0].findIndex(c=>NAMEKEY.test(plain(c)));if(k>=0)return k}
-const data=header?rows.slice(1):rows;let best=0,bs=-1;
-for(let c=0;c<n;c++){const cells=data.map(r=>r[c]||'').filter(Boolean);if(!cells.length)continue;const txt=cells.filter(x=>/\p{L}{2}/u.test(x)&&!/^[\d\s.,\-+()\/@]+$/.test(x)&&!/@/.test(x));
-const sc=txt.length/data.length*10+Math.min(cells.reduce((a,x)=>a+x.length,0)/cells.length,30)/10+(cells.some(x=>/\s/.test(x))?1:0);if(sc>bs+1e-9){bs=sc;best=c}}return best}
-function mkTable(rows){const header=rows.length>1&&rows[0].some(c=>HEADKEY.test(plain(c))),col=pickCol(rows,header);
-return{kind:'table',rows,header,col,cols:header?rows[0]:rows[0].map((_,i)=>'Cột '+(i+1)),...fromCol(rows,header,col)}}
-function parseNames(text){const lines=text.replace(/^﻿/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return{names:[],dups:0,kind:'lines'};
-const forms=['\t',';',','].map(d=>{const rows=lines.map(l=>splitRow(l,d)),cnt=rows.map(r=>r.length),m={};cnt.forEach(c=>m[c]=(m[c]||0)+1);
-const mode=+Object.keys(m).sort((a,b)=>m[b]-m[a]||b-a)[0];return{d,rows,mode,fit:m[mode]/lines.length}});
-if(lines.length===1){const f=forms.find(f=>f.mode>1);if(f){const parts=lines[0].split(/\s*[;,\t]\s*/);return{...uniq(parts),kind:'list',d:f.d}}}
-else{const f=forms.find(f=>f.mode>=2&&f.fit>=.8);if(f)return{d:f.d,...mkTable(f.rows)}}
-return{...uniq(lines),kind:'lines'}}
-const fromCol=(rows,header,col)=>uniq((header?rows.slice(1):rows).map(r=>r[col]||''));
 const DNAME={'\t':'Tab',';':'dấu chấm phẩy',',':'dấu phẩy'};
 let lastTable=null;
 function report(r,src){const m=$('impMsg'),sel=$('impCol');lastTable=r.kind==='table'?r:null;sel.hidden=!lastTable;sel.textContent='';
@@ -169,7 +150,8 @@ let t=`Đã nhận ${r.names.length} tên`+(src?' từ '+src:'');
 if(r.kind==='list')t+=`, tự tách theo ${DNAME[r.d]}`;
 if(r.kind==='table'){t+=`, lấy cột “${r.cols[r.col]}”`+(r.header?'':' (không có dòng tiêu đề)');r.cols.forEach((c,i)=>{const o=new Option(c||'Cột '+(i+1),i);o.selected=i===r.col;sel.append(o)})}
 if(r.dups)t+=`, bỏ ${r.dups} tên trùng`;m.textContent=t+'.';m.className='imp'}
-function load(r,src){$('names').value=r.names.join('\n');$('from').value=1;$('to').value='';S.cur=0;refresh();report(r,src)}
+let undoVal=null;
+function load(r,src){undoVal=$('names').value;$('undoImp').hidden=false;$('names').value=r.names.join('\n');$('from').value=1;$('to').value='';S.cur=0;refresh();report(r,src)}
 $('impCol').onchange=e=>{if(!lastTable)return;const r=lastTable;r.col=+e.target.value;Object.assign(r,fromCol(r.rows,r.header,r.col));load(r,'')};
 async function readText(f){const buf=await f.arrayBuffer(),u=new Uint8Array(buf);
 if(u[0]===255&&u[1]===254)return new TextDecoder('utf-16le').decode(buf);if(u[0]===254&&u[1]===255)return new TextDecoder('utf-16be').decode(buf);
@@ -191,8 +173,7 @@ for(const row of xml(sheet).getElementsByTagName('row')){const out=[];for(const 
 if(t==='s')x=sst[+(v&&v.textContent)]||'';else if(t==='inlineStr')x=txt(c);else if(v)x=v.textContent;out[col(c.getAttribute('r'))]=x.trim()}
 if(out.some(Boolean))rows.push(Array.from(out,x=>x||''))}
 return rows}
-function fromRows(rows){const w=Math.max(0,...rows.map(r=>r.length));if(!w)return{names:[],dups:0,kind:'lines'};if(w===1)return{...uniq(rows.map(r=>r[0])),kind:'lines'};return mkTable(rows.map(r=>Array.from({length:w},(_,i)=>r[i]||'')))}
-async function importFile(f){if(!f)return;tab(0,false);if(/\.xls[xm]$/i.test(f.name)){try{return load(fromRows(await readXlsx(f)),f.name)}catch(e){const m=$('impMsg');m.textContent='Không đọc được file Excel này. Hãy copy cột tên rồi dán vào khung danh sách, hoặc lưu thành .csv.';m.className='imp bad';return}}
+async function importFile(f){if(!f)return;tab(0,false);if(/\.json$/i.test(f.name))return loadProject(f);if(/\.xls[xm]$/i.test(f.name)){try{return load(fromRows(await readXlsx(f)),f.name)}catch(e){const m=$('impMsg');m.textContent='Không đọc được file Excel này. Hãy copy cột tên rồi dán vào khung danh sách, hoặc lưu thành .csv.';m.className='imp bad';return}}
 if(/\.(xls|ods|docx?|pdf)$/i.test(f.name)){const m=$('impMsg');m.textContent='Chưa đọc được định dạng .'+f.name.split('.').pop()+'. Hãy lưu thành .xlsx hoặc .csv, hoặc copy cột tên rồi dán vào khung danh sách.';m.className='imp bad';return}
 load(parseNames(await readText(f)),f.name)}
 $('list').onchange=async e=>{await importFile(e.target.files[0]);e.target.value=''};
@@ -212,15 +193,46 @@ const dl=window.claude&&window.claude.use?window.claude.use('downloads'):undefin
 async function save(filename,blob,done){try{if(dl===undefined){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click()}
 else{const d=await dl;if(!d)return say('Chế độ xem này không cho tải file. Hãy mở trang trên claude.ai bằng trình duyệt máy tính.');await d.save({filename,data:blob})}say(done)}
 catch(e){say(e&&e.code==='declined'?'Bạn đã hủy tải file.':'Chưa tải được file. Hãy thử lại hoặc mở bằng trình duyệt máy tính.')}}
-$('gen').onclick=()=>{const c=cfg(),all=names(),[a,b]=range(),list=all.slice(a-1,b);if(!list.length)return say('Không có tên nào trong khoảng đã chọn.');
-const e=checkCfg({...c,from:a,to:b});if(e)return say(e);const per=Math.max(1,Math.floor(c.batch)||30),jobs=[];
+function plan(){const c=cfg(),all=names(),[a,b]=range(),list=all.slice(a-1,b);if(!list.length)return{err:'Không có tên nào trong khoảng đã chọn.'};
+const e=checkCfg({...c,from:a,to:b});if(e)return{err:e};const per=Math.max(1,Math.floor(c.batch)||30),jobs=[];
 for(let i=0;i<list.length;i++){const r=layout(font(),list[i],c),err=r.missing?'font thiếu ký tự '+r.missing:check(r.paths,c)||(r.paths.length?null:'không có nét nào');
-if(err){S.cur=a-1+i;refresh();return say(list[i]+': '+err)}jobs.push({name:list[i],paths:r.paths})}
+if(err){S.cur=a-1+i;refresh();return{err:list[i]+': '+err}}jobs.push({name:list[i],paths:r.paths})}
 const files=[],order=[];for(let i=0;i<jobs.length;i+=per){const part=jobs.slice(i,i+per),fn=`thiep_${String(a+i).padStart(3,'0')}-${String(a+i+part.length-1).padStart(3,'0')}.gcode`;
 files.push([fn,gcode(part,c)]);order.push(fn,...part.map((j,k)=>`  ${a+i+k}. ${j.name}`))}
-const n=files.length;files.push(['thu_tu_thiep.txt',order.join('\r\n')]);save('thiep_gcode.zip',zip(files),`Đã tải ${jobs.length} thiệp trong ${n} file G-code. Giải nén rồi chép vào thẻ nhớ.`)};
-$('cal').onclick=()=>{const c=cfg(),paths=calPaths(c),e=checkCfg({...c,from:1,to:1,batch:1})||check(paths,c);if(e)return say(e);save('canh_ga.zip',zip([['canh_ga.gcode',gcode([{name:'canh ga',paths}],c)]]),'Đã tải file canh gá.')};
+const n=files.length;files.push(['thu_tu_thiep.txt',order.join('\r\n')]);return{c,jobs,files,n}}
+const checkAll=(files,c)=>{const res=files.filter(f=>f[0].endsWith('.gcode')).map(f=>validateGcode(f[1],c));return{err:res.flatMap(r=>r.err),warn:res.flatMap(r=>r.warn),moves:res.reduce((a,r)=>a+r.st.moves,0),minZ:Math.min(...res.map(r=>r.st.minZ)),maxZ:Math.max(...res.map(r=>r.st.maxZ)),maxF:Math.max(...res.map(r=>r.st.maxF))}};
+const gd=$('gd'),vrow=(cl,t)=>{const d=document.createElement('div');d.className=cl;d.textContent=t;return d};
+$('gen').onclick=()=>{const p=plan();if(p.err)return say(p.err);const v=checkAll(p.files,p.c),sec=p.jobs.reduce((a,j)=>a+estimate(j.paths,p.c),0);
+$('gdSum').textContent=`${p.jobs.length} thiệp, ${p.n} file G-code, khoảng ${fmt(sec)} viết (chưa tính thời gian thay thiệp).`;
+const box=$('gdVal');box.textContent='';
+if(v.err.length)v.err.forEach(e=>box.append(vrow('v-bad',e)));
+else box.append(vrow('v-ok',`Đạt kiểm tra an toàn: ${v.moves} lệnh di chuyển, Z từ ${v.minZ.toFixed(1)} đến ${v.maxZ.toFixed(1)} mm, tốc độ tối đa F${v.maxF}. Không có lệnh gia nhiệt, đùn nhựa hay dò mặt bàn.`));
+v.warn.forEach(w=>box.append(vrow('v-warn',w)));
+$('gdPre').textContent=p.files[0][1].split('\n').slice(0,160).join('\n')+'\n...';$('gdOk').checked=false;$('gdGo').disabled=true;
+$('gdGo').onclick=()=>{if(!$('gdOk').checked||v.err.length)return;gd.close();save('thiep_gcode.zip',zip(p.files),`Đã tải ${p.jobs.length} thiệp trong ${p.n} file G-code. Giải nén rồi chép vào thẻ nhớ.`)};
+gd.showModal?gd.showModal():$('gdGo').onclick()};
+$('gdOk').onchange=()=>{$('gdGo').disabled=!$('gdOk').checked||!!$('gdVal').querySelector('.v-bad')};
+$('gdNo').onclick=()=>gd.close();
+function quick(name,paths,file,done){const c=cfg(),e=checkCfg({...c,from:1,to:1,batch:1})||check(paths,c);if(e)return say(e);const g=gcode([{name,paths}],c),v=validateGcode(g,c);if(!v.ok)return say(v.err[0]);save(file+'.zip',zip([[file+'.gcode',g]]),done)}
+$('cal').onclick=()=>quick('canh ga',calPaths(cfg()),'canh_ga','Đã tải file canh gá.');
+$('ptest').onclick=()=>quick('thu do an but',pressPaths(cfg()),'thu_do_an_but','Đã tải file thử độ ấn bút. Hàng càng nhiều vạch nhỏ thì ấn càng sâu (0 đến 1 mm). Chọn hàng nét đẹp nhất rồi nhập vào ô "Ấn thêm" ở mục Máy.');
 $('stl').onclick=()=>save('ga_chu_L.zip',zip([['ga_chu_L.stl',jigSTL()]]),'Đã tải gá chữ L.');
 new ResizeObserver(()=>{applyView();paint()}).observe(stage);
 new ResizeObserver(()=>{applyView();paint()}).observe($('bottom'));
 refresh();document.fonts.ready.then(()=>{applyView();paint()});
+
+// ---- lưu / mở dự án, hồ sơ máy, in lại, hoàn tác, checklist ----
+const snapshot=()=>({app:'thiep-writer',ver:1,s:{...S,font:S.font==='custom'?'DancingScript':S.font},v:Object.fromEntries([...NUM,'names'].map(k=>[k,$(k).value]))});
+$('psave').onclick=()=>save('thiep_du_an.json',new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'}),'Đã lưu dự án. Mở lại bằng "Mở dự án" hoặc kéo thả file vào trang.');
+async function loadProject(f){try{const d=JSON.parse(await f.text());if(d.app!=='thiep-writer'||!d.v)throw 0;restore(d,true);S.cur=0;refresh();tab(0,false);const m=$('impMsg');m.textContent='Đã mở dự án '+f.name+'.';m.className='imp'}catch(e){const m=$('impMsg');m.textContent='File này không phải dự án của Thiệp Writer.';m.className='imp bad';tab(0,false)}}
+$('popen').onclick=()=>$('pfile').click();$('pfile').onchange=async e=>{await loadProject(e.target.files[0]);e.target.value=''};
+const PK=['ox','oy','zref','press','lift','vd','vt','acc'];let profs={};try{profs=JSON.parse(localStorage.getItem('thiep2prof'))||{}}catch(e){}
+const profSave=()=>{try{localStorage.setItem('thiep2prof',JSON.stringify(profs))}catch(e){}};
+function profList(sel){const s=$('prof');s.textContent='';s.append(new Option(Object.keys(profs).length?'Chọn hồ sơ đã lưu…':'Chưa có hồ sơ nào',''));Object.keys(profs).forEach(k=>s.append(new Option(k,k)));s.value=sel||''}
+$('prof').onchange=e=>{const p=profs[e.target.value];if(!p)return;PK.forEach(k=>{if(p[k]!==undefined)$(k).value=p[k]});refresh()};
+$('profSave').onclick=()=>{const n=$('profName').value.trim();if(!n)return say('Hãy đặt tên cho hồ sơ.');profs[n]=Object.fromEntries(PK.map(k=>[k,$(k).value]));profSave();profList(n);$('profName').value='';say('Đã lưu hồ sơ “'+n+'”.')};
+$('profDel').onclick=()=>{const k=$('prof').value;if(!k)return;delete profs[k];profSave();profList()};profList();
+$('onlyCur').onclick=()=>{$('from').value=$('to').value=S.cur+1;refresh()};$('allCur').onclick=()=>{$('from').value=1;$('to').value='';refresh()};
+$('undoImp').onclick=()=>{if(undoVal===null)return;$('names').value=undoVal;undoVal=null;$('undoImp').hidden=true;S.cur=0;refresh();$('impMsg').textContent='Đã hoàn tác, trả lại danh sách trước khi nhập.';$('impMsg').className='imp'};
+let chk=[];try{chk=JSON.parse(localStorage.getItem('thiep2chk'))||[]}catch(e){}
+Q('#t4 li').forEach((li,i)=>{li.classList.toggle('done',chk.includes(i));li.onclick=()=>{li.classList.toggle('done');chk=Q('#t4 li').flatMap((x,k)=>x.classList.contains('done')?[k]:[]);try{localStorage.setItem('thiep2chk',JSON.stringify(chk))}catch(e){}}});
