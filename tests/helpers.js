@@ -3,6 +3,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.join(__dirname,'..'),opentype=require(path.join(root,'vendor/opentype.min.js'));
 const ctx=vm.createContext({console,TextEncoder,TextDecoder,Blob});
 ctx.HERSHEY=JSON.parse(fs.readFileSync(path.join(root,'vendor/hershey.json'),'utf8'));
+ctx.NATURAL=JSON.parse(fs.readFileSync(path.join(root,'vendor/natural.json'),'utf8'));
 for(const f of['core','names','safety','stroke'])vm.runInContext(fs.readFileSync(path.join(root,'src',f+'.js'),'utf8')+
 `;Object.assign(globalThis,{${f==='core'?'layout,gcode,check,checkCfg,estimate,optimize,rdp,travel,calPaths,pressPaths,hatchFill,flatten,BED':f==='names'?'parseNames,fromRows,tidy,uniq':f==='safety'?'validateGcode':'strokeFont'}})`,ctx);
 const font=n=>opentype.parse(fs.readFileSync(path.join(root,'fonts',n+'.ttf')).buffer.slice(0));

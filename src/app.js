@@ -1,7 +1,8 @@
 const $=id=>document.getElementById(id),Q=s=>[...document.querySelectorAll(s)];
 const NUM=['cw','ch','cx','cy','fx','fy','fw','fh','size','nib','rot','ox','oy','zref','press','lift','vd','vt','acc','from','to','batch'];
-const S={font:'single:scripts',fill:0,card:0,ink:'#1c2454',cur:0,wrap:true,theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'};
-const SINGLE=[['single:scripts','Chữ múa nét đơn, giống viết tay'],['single:futural','Chữ in nét đơn'],['single:timesr','Chữ có chân nét đơn']];
+const S={font:'single:allure',fill:0,card:0,ink:'#1c2454',cur:0,wrap:true,theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'};
+const SINGLE=[...['allure','invite','decorous','brush','society','bird','casual','delight','mistral'].filter(k=>NATURAL[k]).map(k=>['single:'+k,NATURAL[k].name+' · '+NATURAL[k].desc]),['single:futural','Chữ in kỹ thuật (nét đơn)']];
+const validFont=k=>k==='custom'||!!FONTDATA[k]||SINGLE.some(f=>f[0]===k);
 const FONTS=[['DancingScript','Chữ múa'],['GreatVibes','Great Vibes'],['Charm','Charm'],['Charmonman','Charmonman'],['AlexBrush','Alex Brush'],['Allura','Allura'],['PlayfairDisplay','Chữ in cổ điển']];
 const parsed={};let custom=null,anim=0;
 const bytes=k=>Uint8Array.from(atob(FONTDATA[k]),c=>c.charCodeAt(0)).buffer;
@@ -13,7 +14,7 @@ const names=()=>$('names').value.normalize('NFC').split('\n').map(s=>s.trim()).f
 function range(){const n=names().length,c=cfg(),a=Math.max(1,Math.floor(c.from)||1),b=Math.min(n,Math.floor(c.to)||n);return[a,Math.max(a-1,b)]}
 const say=t=>$('msg').textContent=t;
 function store(){try{localStorage.setItem('thiep2',JSON.stringify({s:{...S,font:S.font==='custom'?'DancingScript':S.font},v:Object.fromEntries([...NUM,'names'].map(k=>[k,$(k).value]))}))}catch(e){}}
-const restore=(d,keepTheme)=>{const{theme,...rest}=d.s||{};Object.assign(S,rest);if(!keepTheme&&theme)S.theme=theme;for(const k in d.v)if($(k))$(k).value=d.v[k]};
+const restore=(d,keepTheme)=>{const{theme,...rest}=d.s||{};Object.assign(S,rest);if(!validFont(S.font))S.font=SINGLE[0][0];if(!keepTheme&&theme)S.theme=theme;for(const k in d.v)if($(k))$(k).value=d.v[k]};
 try{const d=JSON.parse(localStorage.getItem('thiep2'));if(d)restore(d)}catch(e){}
 const fmt=s=>s<90?Math.round(s)+' giây':s<5400?Math.round(s/60)+' phút':(s/3600).toFixed(1).replace('.',',')+' giờ';
 function status(name,c){const r=layout(font(),name,{...c,hatch:0});if(r.missing)return{cls:'bad',t:'thiếu chữ '+r.missing,err:'font thiếu ký tự '+r.missing};
@@ -95,11 +96,11 @@ const d=r.paths.map(p=>'M'+p.map(q=>(q[0]-x0).toFixed(1)+' '+(y1-q[1]).toFixed(1
 el.innerHTML=`<svg viewBox="-1 -1 ${(x1-x0+2).toFixed(1)} ${(y1-y0+2).toFixed(1)}" aria-hidden="true"><path d="${d}" stroke-width=".55"/></svg>`}
 function samples(text){Q('#fonts .s').forEach(e=>e.dataset.single?sample(e,e.dataset.single,text):e.textContent=text)}
 const grp=t=>{const d=document.createElement('div');d.className='grp';d.textContent=t;return d};
-$('fonts').append(grp('Nét đơn (khuyên dùng): máy viết đúng một nét như bút thật, nhanh và gọn'));
+$('fonts').append(grp('Viết tay nét đơn (khuyên dùng): bút đi đúng một nét như người viết, nhanh và tự nhiên'));
 for(const[k,label]of SINGLE){const b=fontButton(k,label,'');b.querySelector('.s').dataset.single=k.slice(7);b.querySelector('.s').style.fontFamily='';$('fonts').append(b)}
 $('fonts').append(grp('Nét viền hoặc nét tô: chữ in đậm, viết lâu hơn'));
 for(const[k,label]of FONTS){const f=new FontFace('f-'+k,bytes(k));document.fonts.add(f);f.load().catch(()=>{});$('fonts').append(fontButton(k,label,'f-'+k))}
-if(!FONTDATA[S.font]&&!isSingle(S.font))S.font='DancingScript';
+if(!validFont(S.font))S.font=SINGLE[0][0];
 $('font').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const buf=await f.arrayBuffer(),p=opentype.parse(buf.slice(0));layout(p,'Đặng Thị',cfg());
 const fam='u'+Date.now(),ff=new FontFace(fam,buf);document.fonts.add(ff);await ff.load();custom={font:p};Q('#fonts [data-f=custom]').forEach(x=>x.remove());$('fonts').prepend(fontButton('custom',f.name,fam));S.font='custom';refresh()}catch(x){say('Không đọc được font này. Hãy thử một file .ttf khác.')}};
 const phone=matchMedia('(max-width:860px)'),B=document.body;

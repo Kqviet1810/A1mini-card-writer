@@ -58,7 +58,7 @@ def main():
     for mark, value in [("/*OPENTYPE*/", lib), ("/*FONTS*/", json.dumps(fonts)),
                         ("/*CORE*/", read("src/core.js")), ("/*NAMES*/", read("src/names.js")),
                         ("/*SAFETY*/", read("src/safety.js")), ("/*STROKE*/", read("src/stroke.js")),
-                        ("/*HERSHEY*/", read("vendor/hershey.json")), ("/*APP*/", read("src/app.js"))]:
+                        ("/*HERSHEY*/", read("vendor/hershey.json")), ("/*NATURAL*/", read("vendor/natural.json")), ("/*APP*/", read("src/app.js"))]:
         assert mark in html, mark
         html = html.replace(mark, value, 1)
     (ROOT / "index.html").write_text(html, encoding="utf-8")

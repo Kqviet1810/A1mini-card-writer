@@ -8,9 +8,7 @@ import html, json, re, sys
 from pathlib import Path
 
 FONTS = {  # khóa -> (file SVG, tên hiển thị)
-    "scripts": ("HersheyScript1.svg", "Chữ múa nét đơn"),
     "futural": ("HersheySans1.svg", "Chữ in nét đơn"),
-    "timesr": ("HersheySerifMed.svg", "Chữ có chân nét đơn"),
 }
 U = 31.5  # đơn vị SVG -> đơn vị Hershey (đỉnh chữ hoa = 21, đường cơ sở y = 22)
 
