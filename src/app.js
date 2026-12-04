@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),Q=s=>[...document.querySelectorAll(s)];
 const NUM=['cw','ch','cx','cy','fx','fy','fw','fh','size','nib','rot','ox','oy','zref','press','lift','vd','vt','from','to','batch'];
-const S={font:'DancingScript',fill:0,card:0,ink:'#1c2454',cur:0,wrap:true,theme:'dark'};
+const S={font:'DancingScript',fill:0,card:0,ink:'#1c2454',cur:0,wrap:true,theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'};
 const FONTS=[['DancingScript','Chữ múa'],['GreatVibes','Great Vibes'],['Charm','Charm'],['Charmonman','Charmonman'],['AlexBrush','Alex Brush'],['Allura','Allura'],['PlayfairDisplay','Chữ in cổ điển']];
 const parsed={};let custom=null,anim=0;
 const bytes=k=>Uint8Array.from(atob(FONTDATA[k]),c=>c.charCodeAt(0)).buffer;
@@ -75,7 +75,7 @@ for(const[hx,hy,sq]of[[fl,fb+c.fh,false],[fl+c.fw,fb,true]]){g.fillStyle='#fff';
 if(progress!=null&&progress<1&&tip){g.save();g.translate(SX(tip[0]),SY(tip[1]));g.rotate(.6);g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=10;g.fillStyle='#e8ebf0';g.beginPath();g.moveTo(0,0);g.lineTo(-7,-22);g.lineTo(7,-22);g.fill();g.fillStyle='#262c38';g.beginPath();g.roundRect(-9,-105,18,84,5);g.fill();g.fillStyle='#d0244f';g.fillRect(-9,-44,18,6);g.restore()}
 $('zv').textContent=Math.round(s/bedFit().s*100)+'%';$('vBed').classList.toggle('on',V.mode==='bed');$('vText').classList.toggle('on',V.mode==='text')}
 function compute(){const c=cfg(),all=names();S.cur=Math.min(Math.max(0,S.cur),Math.max(0,all.length-1));const n=all[S.cur];$('who').textContent=n?`${S.cur+1}/${all.length}  ${n.replace(/\|/g,' ')}`:'Chưa có tên';
-cur=n?layout(font(),n,c):{paths:[]};$('sizeV').textContent=String(c.size).replace('.',',');
+cur=n?layout(font(),n,c):{paths:[]};$('sizeV').textContent=String(c.size).replace('.',',');$('nc').textContent=all.length?all.length+' tên':'';
 Q('#fonts .s').forEach(e=>e.textContent=n?n.replace(/\|/g,' '):'Chị Hồng Nhung');
 if(!n)return say('Nhập tên ở mục Khách mời để xem trước.');
 say(checkCfg({...c,from:1,to:1,batch:1})||(cur.missing?'Font này thiếu ký tự: '+cur.missing:check(cur.paths,c))||'')}
@@ -90,7 +90,16 @@ for(const[k,label]of FONTS){const f=new FontFace('f-'+k,bytes(k));document.fonts
 if(!FONTDATA[S.font])S.font='DancingScript';
 $('font').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const buf=await f.arrayBuffer(),p=opentype.parse(buf.slice(0));layout(p,'Đặng Thị',cfg());
 const fam='u'+Date.now(),ff=new FontFace(fam,buf);document.fonts.add(ff);await ff.load();custom={font:p};Q('#fonts [data-f=custom]').forEach(x=>x.remove());$('fonts').prepend(fontButton('custom',f.name,fam));S.font='custom';refresh()}catch(x){say('Không đọc được font này. Hãy thử một file .ttf khác.')}};
-Q('nav button').forEach(b=>b.onclick=()=>{Q('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));Q('.pane').forEach(p=>p.hidden=p.id!=='t'+b.dataset.t)});
+const phone=matchMedia('(max-width:860px)'),B=document.body;
+function tab(t,toggle){const b=Q('nav button')[t],same=b.getAttribute('aria-selected')==='true';
+if(phone.matches&&toggle&&same&&B.classList.contains('open')){B.classList.remove('open');return}
+Q('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));Q('.pane').forEach(p=>p.hidden=p.id!=='t'+t);B.classList.add('open');$('t'+t).parentNode.scrollTop=0}
+Q('nav button').forEach(b=>b.onclick=()=>tab(+b.dataset.t,true));
+B.classList.add('open');
+const pop=$('pop'),shut=()=>{pop.hidden=true;$('more').setAttribute('aria-expanded','false')};
+$('more').onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;$('more').setAttribute('aria-expanded',String(!pop.hidden))};
+addEventListener('click',e=>{if(!pop.contains(e.target))shut()});pop.addEventListener('click',shut);
+$('help').onclick=()=>tab(4,false);
 Q('input[type=number],input[type=range],select:not(#preset),textarea').forEach(e=>e.addEventListener('input',refresh));
 $('wrapT').onchange=e=>{S.wrap=e.target.checked;refresh()};
 $('theme').onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';refresh()};
@@ -109,7 +118,7 @@ const mid=()=>[size()[0]/2,size()[1]/2];
 $('zi').onclick=()=>zoomAt(...mid(),1.4);$('zo').onclick=()=>zoomAt(...mid(),1/1.4);
 $('zv').onclick=$('vBed').onclick=()=>setMode('bed');$('vText').onclick=()=>setMode('text');
 $('full').onclick=()=>{document.body.classList.toggle('wide');window.scrollTo(0,0)};
-addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('wide')});
+addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('wide');shut()}});
 const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(...at(e),Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)))},{passive:false});
 const pts=new Map();let drag=null,pinch=null;
