@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id),Q=s=>[...document.querySelectorAll(s)];
 const NUM=['cw','ch','cx','cy','fx','fy','fw','fh','size','nib','rot','ox','oy','zref','press','lift','vd','vt','acc','from','to','batch'];
-const S={font:'single:allure',fill:0,card:0,ink:'#1c2454',cur:0,wrap:true,theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'};
-const SINGLE=[...['allure','invite','decorous','brush','society','bird','casual','delight','mistral'].filter(k=>NATURAL[k]).map(k=>['single:'+k,NATURAL[k].name+' · '+NATURAL[k].desc]),['single:futural','Chữ in kỹ thuật (nét đơn)']];
+const S={font:'single:greatvibes',fill:0,card:0,ink:'#1c2454',cur:0,wrap:true,theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'};
+const SINGLE=[...['greatvibes','allure','invite','alexbrush','decorous','brush','society','dancing','charm','bird','casual','delight','mistral'].filter(k=>NATURAL[k]).map(k=>['single:'+k,NATURAL[k].name+' · '+NATURAL[k].desc]),['single:futural','Chữ in kỹ thuật (nét đơn)']];
 const validFont=k=>k==='custom'||!!FONTDATA[k]||SINGLE.some(f=>f[0]===k);
 const FONTS=[['DancingScript','Chữ múa'],['GreatVibes','Great Vibes'],['Charm','Charm'],['Charmonman','Charmonman'],['AlexBrush','Alex Brush'],['Allura','Allura'],['PlayfairDisplay','Chữ in cổ điển']];
 const parsed={};let custom=null,anim=0;

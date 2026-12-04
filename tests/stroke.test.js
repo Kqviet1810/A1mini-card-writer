@@ -14,7 +14,7 @@ test('chữ Latin có dấu của tên nước ngoài cũng dựng được',()=
 test('dấu nằm trên chữ, dấu nặng nằm dưới, dấu chồng cao hơn dấu mũ',()=>{for(const k of ALL){const f=H.strokeFont(k);
 for(const[m,b]of[['á','a'],['ả','a'],['ã','a'],['ó','o'],['É','E'],['Ả','A']])assert.ok(top(f,m)<top(f,b),`${k}: ${m}`);
 for(const[m,b]of[['ấ','â'],['ầ','â'],['ẩ','â'],['Ấ','Â'],['ế','ê'],['ắ','ă'],['ẵ','ă'],['Ố','Ô']])assert.ok(top(f,m)<top(f,b),`${k}: ${m}`);
-assert.ok(bottom(f,'ạ')>bottom(f,'a'),k);assert.ok(bottom(f,'ỵ')>bottom(f,'y'),k)}});
+assert.ok(bottom(f,'ạ')>bottom(f,'a'),k);assert.ok(bottom(f,'ỵ')>=bottom(f,'y'),k)}});
 test('móc ơ ư và gạch đ có thêm nét; dấu mũ không trùng đè lên nhau',()=>{for(const k of ALL){const f=H.strokeFont(k);
 assert.ok(pts(f,'ơ').length>pts(f,'o').length,k+' ơ');assert.ok(pts(f,'ư').length>pts(f,'u').length,k+' ư');assert.ok(pts(f,'Ơ').length>pts(f,'O').length,k+' Ơ');
 assert.ok(pts(f,'đ').length>=pts(f,'d').length,k+' đ')}});

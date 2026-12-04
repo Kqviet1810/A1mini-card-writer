@@ -7,7 +7,7 @@ Toàn bộ ứng dụng nằm trong một file `index.html`, chạy ngay trên t
 ## Tính năng
 
 - Nhập danh sách tên, hoặc nạp từ file `.txt` / `.csv`
-- 9 kiểu **chữ viết tay nét đơn thật** (bút đi đúng một nét như người viết, nét liền, không bị hai đường như font viền; tự ghép đủ dấu tiếng Việt kể cả ấ ầ ẩ ẫ ậ ơ ư ặ ỵ) cùng 1 font in nét đơn và 7 font viền/tô đủ dấu; thêm được font `.ttf` / `.otf` riêng
+- 13 kiểu **chữ viết tay nét đơn thật** (bút đi đúng một nét như người viết, nét liền, không bị hai đường như font viền; tự ghép đủ dấu tiếng Việt kể cả ấ ầ ẩ ẫ ậ ơ ư ặ ỵ) cùng 1 font in nét đơn và 7 font viền/tô đủ dấu; thêm được font `.ttf` / `.otf` riêng
 - Xem trước trên bàn 180 × 180 mm, zoom, kéo, soi chữ
 - Tên dài tự thu nhỏ hoặc xuống 2 dòng (gõ `|` để tự chia dòng)
 - Viết viền hoặc tô kín
@@ -72,7 +72,7 @@ src/            page.html (giao diện), app.js (tương tác), core.js (dựng 
                 names.js (nhập danh sách), safety.js (kiểm tra an toàn G-code)
 tests/          test chạy bằng Node
 fonts/          font gốc và giấy phép
-vendor/         opentype.js, natural.json (nét chữ viết tay nét đơn: EMS, Mistral SingleLine), hershey.json (chữ in nét đơn)
+vendor/         opentype.js, natural.json (chữ viết tay nét đơn: EMS, Mistral SingleLine), centerline.json (Great Vibes, Dancing Script, Charm, Alex Brush lấy đường tâm), hershey.json (chữ in nét đơn)
 jig/            STL gá chữ L
 build.py        ghép thành index.html
 ```
@@ -88,6 +88,7 @@ Sửa file trong `src/` rồi chạy build, không sửa trực tiếp `index.ht
 
 ## Thành phần bên thứ ba
 
+- Đường tâm (nét đơn) của Great Vibes, Dancing Script, Charm, Alex Brush: tự tạo từ các font SIL OFL có sẵn trong `fonts/` bằng `tools/make_centerline.py` (làm mỏng nét thành xương 1 điểm ảnh, nối nét, làm trơn); bản quyền và giấy phép của font gốc xem `fonts/licenses/`.
 - Chữ viết tay nét đơn: các font EMS (Sheldon B. Michaels, Windell H. Oskay, Evil Mad Scientist Laboratories; mỗi font là bản nét đơn của một font Google Fonts, xem `vendor/natural.LICENSE.txt`) và [Mistral SingleLine](https://github.com/isdat-type/Mistral-SingleLine) (isdaT-type), tất cả SIL OFL 1.1. Dấu tiếng Việt do `src/stroke.js` ghép từ hình dấu của chính font. Tạo lại dữ liệu bằng `bash tools/fetch_natural.sh`.
 - Nét chữ nét đơn: bộ font Hershey (phạm vi công cộng) qua gói npm [hersheytext](https://github.com/techninja/hersheytextjs), giấy phép MIT (`vendor/hershey.LICENSE.txt`). Tạo lại dữ liệu bằng `tools/make_hershey.py`. Dấu tiếng Việt do dự án tự ghép lên chữ cái gốc.
 - [opentype.js](https://github.com/opentypejs/opentype.js), giấy phép MIT (`vendor/opentype.LICENSE.txt`)
