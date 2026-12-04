@@ -139,9 +139,54 @@ cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size<2)pinc
 cv.ondblclick=()=>setMode(V.mode==='bed'?'text':'bed');
 cv.onkeydown=e=>{const k=e.key,m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[k];
 if(k==='+'||k==='=')zoomAt(...mid(),1.3);else if(k==='-')zoomAt(...mid(),1/1.3);else if(k==='0')setMode('bed');else if(k==='1')setMode('text');else if(m){V.mode='free';V.x+=m[0]*30/V.s;V.y+=m[1]*30/V.s;paint()}else return;e.preventDefault()};
-$('list').onchange=async e=>{const f=e.target.files[0];if(!f)return;let L=(await f.text()).replace(/^﻿/,'').split(/\r?\n/);
-if(/\.csv$/i.test(f.name))L=L.map(l=>{const m=l.match(/^\s*"((?:[^"]|"")*)"/);return m?m[1].replace(/""/g,'"'):l.split(/[,;]/)[0]});
-$('names').value=L.map(s=>s.trim()).filter(Boolean).join('\n');$('from').value=1;$('to').value='';S.cur=0;e.target.value='';refresh()};
+// ---- nhập danh sách thông minh ----
+const plain=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').toLowerCase().trim();
+function splitRow(line,d){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];
+if(q){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"'&&!cur.trim())q=true;else if(ch===d){out.push(cur);cur=''}else cur+=ch}
+out.push(cur);return out.map(x=>x.trim())}
+function tidy(x){x=x.normalize('NFC').replace(/^[\s\-–—•*·]+/,'').replace(/^\(?\d{1,4}\s*[\.\):\-–]+\s*/,'').replace(/^\d{1,4}\s+(?=\p{L})/u,'').replace(/^["“”']+|["“”']+$/g,'').replace(/[ \t ]+/g,' ').trim();return /\p{L}/u.test(x)?x:''}
+function uniq(list){const seen=new Set(),out=[];let dups=0;for(const x of list.map(tidy)){if(!x)continue;const k=x.toLowerCase();if(seen.has(k)){dups++;continue}seen.add(k);out.push(x)}return{names:out,dups}}
+const NAMEKEY=/ho va ten|ho ten|ten khach|khach moi|khach|full ?name|nguoi nhan|^ten$|^name$/,HEADKEY=/^(stt|tt|so tt|ten|name|ho ten|ho va ten|khach|khach moi|full ?name|nguoi nhan|quan he|xung ho|ghi chu|email|sdt|so dien thoai|dia chi)$/;
+function pickCol(rows,header){const n=Math.max(...rows.map(r=>r.length));
+if(header){const k=rows[0].findIndex(c=>NAMEKEY.test(plain(c)));if(k>=0)return k}
+const data=header?rows.slice(1):rows;let best=0,bs=-1;
+for(let c=0;c<n;c++){const cells=data.map(r=>r[c]||'').filter(Boolean);if(!cells.length)continue;const txt=cells.filter(x=>/\p{L}{2}/u.test(x)&&!/^[\d\s.,\-+()\/@]+$/.test(x)&&!/@/.test(x));
+const sc=txt.length/data.length*10+Math.min(cells.reduce((a,x)=>a+x.length,0)/cells.length,30)/10+(cells.some(x=>/\s/.test(x))?1:0);if(sc>bs+1e-9){bs=sc;best=c}}return best}
+function parseNames(text){const lines=text.replace(/^﻿/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)return{names:[],dups:0,kind:'lines'};
+const forms=['\t',';',','].map(d=>{const rows=lines.map(l=>splitRow(l,d)),cnt=rows.map(r=>r.length),m={};cnt.forEach(c=>m[c]=(m[c]||0)+1);
+const mode=+Object.keys(m).sort((a,b)=>m[b]-m[a]||b-a)[0];return{d,rows,mode,fit:m[mode]/lines.length}});
+if(lines.length===1){const f=forms.find(f=>f.mode>1);if(f){const parts=lines[0].split(/\s*[;,\t]\s*/);return{...uniq(parts),kind:'list',d:f.d}}}
+else{const f=forms.find(f=>f.mode>=2&&f.fit>=.8);if(f){const rows=f.rows,header=rows.length>1&&rows[0].some(c=>HEADKEY.test(plain(c))),col=pickCol(rows,header);
+return{kind:'table',d:f.d,rows,header,col,cols:header?rows[0]:rows[0].map((_,i)=>'Cột '+(i+1)),...fromCol(rows,header,col)}}}
+return{...uniq(lines),kind:'lines'}}
+const fromCol=(rows,header,col)=>uniq((header?rows.slice(1):rows).map(r=>r[col]||''));
+const DNAME={'\t':'Tab',';':'dấu chấm phẩy',',':'dấu phẩy'};
+let lastTable=null;
+function report(r,src){const m=$('impMsg'),sel=$('impCol');lastTable=r.kind==='table'?r:null;sel.hidden=!lastTable;sel.textContent='';
+if(!r.names.length){m.textContent='Không tìm thấy tên nào'+(src?' trong '+src:'')+'.';m.className='imp bad';return}
+let t=`Đã nhận ${r.names.length} tên`+(src?' từ '+src:'');
+if(r.kind==='list')t+=`, tự tách theo ${DNAME[r.d]}`;
+if(r.kind==='table'){t+=`, lấy cột “${r.cols[r.col]}”`+(r.header?'':' (không có dòng tiêu đề)');r.cols.forEach((c,i)=>{const o=new Option(c||'Cột '+(i+1),i);o.selected=i===r.col;sel.append(o)})}
+if(r.dups)t+=`, bỏ ${r.dups} tên trùng`;m.textContent=t+'.';m.className='imp'}
+function load(r,src){$('names').value=r.names.join('\n');$('from').value=1;$('to').value='';S.cur=0;refresh();report(r,src)}
+$('impCol').onchange=e=>{if(!lastTable)return;const r=lastTable;r.col=+e.target.value;Object.assign(r,fromCol(r.rows,r.header,r.col));load(r,'')};
+async function readText(f){const buf=await f.arrayBuffer(),u=new Uint8Array(buf);
+if(u[0]===255&&u[1]===254)return new TextDecoder('utf-16le').decode(buf);if(u[0]===254&&u[1]===255)return new TextDecoder('utf-16be').decode(buf);
+try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){try{return new TextDecoder('windows-1258').decode(buf)}catch(x){return new TextDecoder().decode(buf)}}}
+async function importFile(f){if(!f)return;tab(0,false);if(/\.(xlsx?|ods|docx?|pdf)$/i.test(f.name)){const m=$('impMsg');m.textContent='Chưa đọc được file '+f.name.split('.').pop()+'. Hãy mở file, chọn cột tên rồi sao chép và dán vào khung danh sách, hoặc lưu thành .csv.';m.className='imp bad';return}
+load(parseNames(await readText(f)),f.name)}
+$('list').onchange=async e=>{await importFile(e.target.files[0]);e.target.value=''};
+// kéo thả file vào bất kỳ đâu
+let dz=0;const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+addEventListener('dragenter',e=>{if(hasFiles(e)){dz++;B.classList.add('dz')}});
+addEventListener('dragleave',e=>{if(hasFiles(e)&&--dz<=0){dz=0;B.classList.remove('dz')}});
+addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dz=0;B.classList.remove('dz');importFile(e.dataTransfer.files[0])});
+// dán danh sách: tự tách dấu phẩy, Excel, v.v.
+$('names').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(!t)return;const r=parseNames(t);if(r.kind==='lines'||!r.names.length)return;
+e.preventDefault();const ta=e.target,pre=ta.value.slice(0,ta.selectionStart),post=ta.value.slice(ta.selectionEnd),join=(pre&&!pre.endsWith('\n')?'\n':'');
+ta.setRangeText(join+r.names.join('\n')+(post&&!post.startsWith('\n')?'\n':''),ta.selectionStart,ta.selectionEnd,'end');refresh();report(r,'')});
+$('tidy').onclick=()=>{const r=parseNames($('names').value);if(!r.names.length)return;load(r,'')};
 // lưu file: trong trang claude.ai dùng quyền downloads, mở file trực tiếp thì tải thẳng
 const dl=window.claude&&window.claude.use?window.claude.use('downloads'):undefined;
 async function save(filename,blob,done){try{if(dl===undefined){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click()}
